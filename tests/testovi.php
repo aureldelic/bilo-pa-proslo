@@ -303,6 +303,15 @@ test('XML escaping', function () use ($pocetak) {
     jednako(simplexml_load_string($xml) !== false, true);
 });
 
+test('napomena iznad tablice: naslov i odlomci, escaping', function () {
+    $p = Podaci::normaliziraj(['uvodNaslov' => 'Napomena <b>', 'uvod' => "Prvi  odlomak.\r\n\r\n\r\n\r\nDrugi & treći\nred", 'stavke' => [['naziv' => 'Pregled', 'cijena' => 1, 'sidrenaCijena' => 1]]]);
+    jednako($p['uvod'], "Prvi odlomak.\n\nDrugi & treći\nred");
+    $html = Prikaz::tablica($p);
+    sadrzi($html, "<div class=\"cjenik-uvod\"><p class=\"cjenik-uvod-naslov\">Napomena &lt;b&gt;</p><p>Prvi odlomak.</p><p>Drugi &amp; treći<br>\nred</p></div>");
+    jednako(strpos($html, 'cjenik-uvod') < strpos($html, '<table'), true);
+    jednako(strpos(Prikaz::tablica(Podaci::normaliziraj(['stavke' => []])), 'cjenik-uvod'), false);
+});
+
 test('umetanje u stranicu i zaštita putanja', function () use ($pocetak) {
     $s = instalacija();
     $stranica = $s->stranica();

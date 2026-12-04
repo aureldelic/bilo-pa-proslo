@@ -19,6 +19,8 @@ final class Podaci
             'umetni' => [],
             'naslovStranice' => 'Cjenik usluga',
             'napomena' => 'Cijene su iskazane u eurima (EUR).',
+            'uvodNaslov' => '',
+            'uvod' => '',
             'tema' => 'svijetla',
             'stavke' => [],
             'brojPohrane' => 0,
@@ -82,6 +84,14 @@ final class Podaci
         return function_exists('mb_substr') ? mb_substr($s, 0, $max) : substr($s, 0, $max);
     }
 
+    /** Tekst u više redaka: razmaci unutar retka se sažmu, najviše jedan prazan redak zaredom. */
+    private static function visered($v, int $max): string
+    {
+        $redovi = array_map(function ($r) { return trim(preg_replace('/[ \t\x{00A0}]+/u', ' ', $r)); }, preg_split('/\R/u', (string) $v));
+        $s = trim(preg_replace("/\n{3,}/", "\n\n", implode("\n", $redovi)));
+        return function_exists('mb_substr') ? mb_substr($s, 0, $max) : substr($s, 0, $max);
+    }
+
     public static function normaliziraj(array $p): array
     {
         $p = array_replace(self::zadano(), $p);
@@ -94,6 +104,8 @@ final class Podaci
         ];
         $p['naslovStranice'] = self::tekst($p['naslovStranice']);
         $p['napomena'] = self::tekst($p['napomena'], 1000);
+        $p['uvodNaslov'] = self::tekst($p['uvodNaslov'], 200);
+        $p['uvod'] = self::visered($p['uvod'], 4000);
         $p['danaArhive'] = max(Arhiva::MIN_DANA, (int) $p['danaArhive']);
         $p['tema'] = $p['tema'] === 'tamna' ? 'tamna' : 'svijetla';
         $p['formati'] = array_values(array_intersect(['xml', 'csv'], (array) $p['formati'])) ?: ['xml'];

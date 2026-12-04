@@ -26,6 +26,10 @@ final class Prikaz
 .cjenik-akcija .cjenik-cijena{color:var(--cjenik-akcent)}
 .cjenik-oznaka{display:inline-block;margin-top:.3em;padding:.1em .5em;border-radius:999px;font-size:.72em;font-weight:600;background:var(--cjenik-akcent);color:#fff;white-space:nowrap}
 .cjenik-podnozje{margin-top:.9em;font-size:.85em;color:var(--cjenik-blago)}
+.cjenik-uvod{margin:0 0 1.2em;padding:1em 1.15em;border:1px solid var(--cjenik-rub);border-left:3px solid var(--cjenik-uvod-akcent,currentColor);border-radius:8px;font-size:.92em;line-height:1.55}
+.cjenik-uvod-naslov{margin:0 0 .45em;font-size:1.05em;font-weight:700}
+.cjenik-uvod p{margin:0 0 .6em}
+.cjenik-uvod p:last-child{margin-bottom:0}
 .cjenik-podnozje a{color:inherit}
 @media (max-width:560px){
 .cjenik-tablica,.cjenik-tablica tbody{display:block}
@@ -91,9 +95,22 @@ final class Prikaz
         if (!empty($opcije['datum'])) $podnozje[] = 'Cjenik vrijedi od ' . Util::esc(Util::datumVrijemePrikaz($opcije['datum'])) . '.';
         if (!empty($opcije['xmlPoveznica'])) $podnozje[] = '<a href="' . Util::esc($opcije['xmlPoveznica']) . '">Strojno čitljivi cjenik (XML)</a>';
 
-        return "<div class=\"cjenik\">\n<table class=\"cjenik-tablica\">$zaglavlje$tijela</table>\n"
+        return "<div class=\"cjenik\">\n" . self::uvod($p) . "<table class=\"cjenik-tablica\">$zaglavlje$tijela</table>\n"
             . ($podnozje ? '<p class="cjenik-podnozje">' . implode(' ', $podnozje) . "</p>\n" : '')
             . '</div>';
+    }
+
+    /** Napomena iznad tablice: naslov i odlomci (prazan redak odvaja odlomke, običan prijelom ostaje). */
+    private static function uvod(array $p): string
+    {
+        $naslov = (string) ($p['uvodNaslov'] ?? '');
+        $tekst = trim((string) ($p['uvod'] ?? ''));
+        if ($naslov === '' && $tekst === '') return '';
+        $odlomci = $tekst === '' ? [] : preg_split('/\n\s*\n/', $tekst);
+        return '<div class="cjenik-uvod">'
+            . ($naslov !== '' ? '<p class="cjenik-uvod-naslov">' . Util::esc($naslov) . '</p>' : '')
+            . implode('', array_map(function ($o) { return '<p>' . nl2br(Util::esc(trim($o)), false) . '</p>'; }, $odlomci))
+            . "</div>\n";
     }
 
     public static function blokZaUmetanje(array $p, array $opcije): string
@@ -197,6 +214,8 @@ $css
 .glavna .cjenik-tablica tbody tr:not(.cjenik-kategorija):hover td{background:color-mix(in srgb,var(--akcent-blago) 55%,transparent)}
 .glavna .cjenik-tablica .cjenik-cijena{font-size:1.02em}
 .glavna .cjenik-podnozje{margin:18px 1em 0}
+.glavna .cjenik-uvod{--cjenik-uvod-akcent:var(--akcent);margin:20px 0 8px;background:var(--akcent-blago);border-color:transparent;border-left-color:var(--akcent)}
+.glavna .cjenik-uvod-naslov{color:var(--akcent)}
 @media (max-width:760px){
   .strana{grid-template-columns:1fr}
 }

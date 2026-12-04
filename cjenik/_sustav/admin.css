@@ -25,6 +25,7 @@ label.polje{display:grid;gap:4px;font-size:.82rem;color:var(--blago);font-weight
 .polja label.polje{margin-bottom:0}
 input[type=text],input[type=email],input[type=date],input[type=password],input[type=number],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--rub-jak);border-radius:8px;background:var(--povrsina);min-width:0}
 textarea{resize:vertical;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+textarea.tekst{font:inherit;line-height:1.5}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--akcent);outline-offset:-1px;border-color:transparent}
 input.krivo{border-color:var(--greska);background:var(--greska-blago)}
 .gumb{color:inherit;border:1px solid var(--rub-jak);background:var(--povrsina);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:500;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}

@@ -12,7 +12,7 @@ namespace Cjenik;
 
 final class Sustav
 {
-    const UREDIVO = ['obveznik', 'objekt', 'stavke', 'naslovStranice', 'napomena', 'formati'];
+    const UREDIVO = ['obveznik', 'objekt', 'stavke', 'naslovStranice', 'napomena', 'uvodNaslov', 'uvod', 'formati'];
 
     /** @var string */
     private $korijen;

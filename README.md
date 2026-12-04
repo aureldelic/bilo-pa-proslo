@@ -83,6 +83,7 @@ Na instalacijskom ekranu plugin javlja ako ne može pisati u svoje mape ili ako 
 Na adresi `https://stranica.hr/cjenik/admin/` se prijavi e-mailom i lozinkom i uredi (redom kako je u sučelju):
 
 - **Obrt i prodajno mjesto:** naziv, OIB ili matični broj obrta, prodajno mjesto (salon, servis, ured…), adresa i oznaka, ili kvačica *Jedan cjenik za sva prodajna mjesta*. Ti podaci ulaze u naziv datoteke.
+- **Napomene:** naslov javne stranice, *napomena iznad tablice* (naslov i tekst u više odlomaka; prazan redak odvaja odlomke) i kratka *napomena ispod tablice*. Napomene se prikazuju na javnoj stranici, u umetnutoj tablici i widgetu, ali ne ulaze u XML/CSV.
 - **Usluge:** opis, trenutna cijena i bazna cijena (cijena na 10.9.2026.). Kad se upiše trenutna cijena, bazna se predloži sama. Neobavezno se dodaju kategorija, jedinica i akcija.
 - **Postavke** (ispod podataka o obrtu, zatvorene dok se ne otvore): tablica na stranicama weba, arhiva, ažuriranje plugina, slanje e-maila, sigurnost i prijava.
 - **Uvoz:** standardizirani Excel (`.xlsx`) ili CSV može zamijeniti sve stavke u nacrtu. Datoteka se obrađuje iz privremene upload putanje i ne sprema se na web. Uvoz ne objavljuje cjenik dok se ne klikne *Objavi*.

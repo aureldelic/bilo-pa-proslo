@@ -50,6 +50,8 @@
       <label class="polje mjesto">Adresa prodajnog mjesta<input type="text" data-p="objekt.adresa" placeholder="Vukovarska 20 Osijek"></label>
       <label class="polje mjesto">Oznaka prodajnog mjesta<input type="text" data-p="objekt.oznaka" placeholder="01 ili U-01"></label>
       <label class="polje">Naslov javne stranice<input type="text" data-p="naslovStranice"></label>
+      <label class="polje" style="grid-column:1/-1">Napomena iznad tablice: naslov<input type="text" data-p="uvodNaslov" placeholder="npr. Napomena o cijenama"></label>
+      <label class="polje" style="grid-column:1/-1">Napomena iznad tablice: tekst<textarea class="tekst" data-p="uvod" rows="5" placeholder="Prazan redak odvaja odlomke."></textarea></label>
       <label class="polje" style="grid-column:1/-1">Napomena ispod tablice<input type="text" data-p="napomena"></label>
     </div>
     <div class="formati">
@@ -405,7 +407,7 @@ async function spremiNacrt() {
 /** Podaci za slanje: iznosi kao brojevi (neispravni ostaju tekst da poslužitelj javi grešku). */
 function nacrt() {
   const n = {};
-  for (const k of ['obveznik', 'objekt', 'naslovStranice', 'napomena', 'formati']) n[k] = podaci[k];
+  for (const k of ['obveznik', 'objekt', 'naslovStranice', 'napomena', 'uvodNaslov', 'uvod', 'formati']) n[k] = podaci[k];
   n.stavke = podaci.stavke.map((s) => ({
     ...s,
     cijena: broj(s.cijena),
