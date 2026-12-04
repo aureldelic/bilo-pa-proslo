@@ -159,6 +159,18 @@
 <footer class="podnozje">{{AUTOR}}<span class="verzija-podnozje">Bilo pa prošlo v{{VERZIJA}}</span></footer>
 <div class="poruka" id="poruka" role="status"></div>
 
+<dialog id="uvozIzbor" class="dijalog">
+  <form method="dialog">
+    <h3>Uvoz cjenika</h3>
+    <p id="uvozOpis"></p>
+    <div class="dijalog-izbori">
+      <button class="gumb glavni" value="zamijeni">Zamijeni sve stavke</button>
+      <button class="gumb" value="spoji">Ažuriraj postojeće i dodaj nove</button>
+      <button class="gumb" value="odustani">Odustani</button>
+    </div>
+    <p class="opis" style="margin:12px 0 0"><b>Zamijeni sve</b> briše stavke kojih nema u datoteci. <b>Ažuriraj postojeće</b> mijenja cijene stavkama istog naziva u istoj kategoriji, nove dodaje, a ostale ne dira. Javni cjenik se ne mijenja dok ne klikneš Objavi.</p>
+  </form>
+</dialog>
 <template id="kategorija">
   <section class="kat">
     <div class="kat-glava">
@@ -712,13 +724,39 @@ $('#datotekaUvoza').addEventListener('change', async (e) => {
   gumb.disabled = true;
   try {
     const r = await apiDatoteka('uvoz', datoteka);
-    if (!confirm(`Datoteka sadrži ${r.redaka} stavki. Zamijeniti sve stavke u nacrtu? Javni cjenik se neće promijeniti dok ne klikneš Objavi.`)) return;
-    podaci.stavke = r.stavke;
+    const postojece = new Set(podaci.stavke.map((s) => s.id));
+    const isteStavke = r.stavke.filter((s) => postojece.has(s.id)).length;
+    let izbor = 'zamijeni';
+    if (podaci.stavke.length) {
+      $('#uvozOpis').textContent = `Datoteka sadrži ${brojStavki(r.redaka)}, od toga ${isteStavke} već postoji u nacrtu (${brojStavki(podaci.stavke.length)}). Što napraviti?`;
+      izbor = await new Promise((gotovo) => {
+        const d = $('#uvozIzbor');
+        d.returnValue = 'odustani';
+        d.addEventListener('close', () => gotovo(d.returnValue || 'odustani'), { once: true });
+        d.showModal();
+      });
+    }
+    if (izbor !== 'zamijeni' && izbor !== 'spoji') return;
+    let tekst;
+    if (izbor === 'zamijeni') {
+      podaci.stavke = r.stavke;
+      tekst = `Uvezeno je ${brojStavki(r.redaka)} u nacrt.`;
+    } else {
+      const poId = new Map(podaci.stavke.map((s) => [s.id, s]));
+      let dodano = 0;
+      for (const u of r.stavke) {
+        const st = poId.get(u.id);
+        if (st) Object.assign(st, { naziv: u.naziv, jedinica: u.jedinica, cijena: u.cijena, sidrenaCijena: u.sidrenaCijena, datumSidrenja: u.datumSidrenja, akcija: u.akcija });
+        else { podaci.stavke.push(u); dodano++; }
+      }
+      tekst = `Ažurirano je ${isteStavke}, dodano ${dodano}.`;
+    }
     iscrtajRetke();
+    izGrupa();
     promjena();
     clearTimeout(tSpremi);
     await spremiNacrt();
-    poruka(`Uvezeno je ${r.redaka} stavki u nacrt. Pregledaj ih i klikni Objavi kad su spremne.`, 7000);
+    poruka(`${tekst} Pregledaj stavke i klikni Objavi kad su spremne.`, 7000);
   } catch (err) {
     poruka('Uvoz nije uspio: ' + err.message, 9000);
   } finally {
@@ -739,7 +777,7 @@ $('#objavi').addEventListener('click', async () => {
     iscrtajRetke();
     iscrtajStanje(r);
     const rz = r.rezultat;
-    let t = rz.nova ? `Objavljen cjenik br. ${rz.nova.broj}.` : 'Nema promjena u cijenama, pa XML nije mijenjan. Stranica je osvježena.';
+    let t = rz.nova ? `Objavljen cjenik br. ${rz.nova.broj}.` : `Stavke i cijene su iste kao u važećem cjeniku br. ${r.podaci.brojPohrane}, pa nova datoteka nije potrebna. Stranica je osvježena.`;
     if (rz.obrisano.length) t += ` Iz arhive obrisano: ${rz.obrisano.length}.`;
     if (rz.umetnuto.length) t += ` Tablica umetnuta u: ${rz.umetnuto.join(', ')}.`;
     if (rz.upozorenja.length) t += ' ' + rz.upozorenja.join(' ');

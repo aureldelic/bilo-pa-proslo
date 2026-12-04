@@ -136,6 +136,19 @@ test('uvoz bez šifre zadržava ID postojeće iste stavke', function () {
     jednako($r['stavke'][0]['id'], 'stari123');
 });
 
+test('ponovni uvoz s dvije stavke istog naziva: svaka zadrži svoju šifru', function () {
+    $f = tempnam(sys_get_temp_dir(), 'uvoz') . '.csv';
+    file_put_contents($f, "naziv_usluge;kategorija;maloprodajna_cijena;bazna_cijena\nPregled psa;Usluge;30;30\nPregled psa;Usluge;30;30\nCijepljenje;Usluge;25;25\n");
+    $prvi = Uvoz::datoteka($f, 'a.csv');
+    $drugi = Uvoz::datoteka($f, 'a.csv', $prvi['stavke']);
+    jednako(array_column($drugi['stavke'], 'id'), array_column($prvi['stavke'], 'id'));
+    // U datoteci je stavka više nego u nacrtu: višak dobije novu šifru.
+    $treci = Uvoz::datoteka($f, 'a.csv', array_slice($prvi['stavke'], 1));
+    jednako($treci['redaka'], 3);
+    jednako(count(array_unique(array_column($treci['stavke'], 'id'))), 3);
+    unlink($f);
+});
+
 test('uvoz XLSX-a čita prvi list i Excelov serijski datum', function () {
     $put = sys_get_temp_dir() . '/cjenik-uvoz-' . bin2hex(random_bytes(4)) . '.xlsx';
     $zip = new \ZipArchive();

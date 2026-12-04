@@ -200,12 +200,19 @@ final class Uvoz
         $stariPoKljucu = [];
         foreach ($postojeci as $s) {
             $kljuc = self::kljuc($s['kategorija'] ?? '', $s['naziv'] ?? '', $s['jedinica'] ?? '');
-            if ($kljuc !== '||') $stariPoKljucu[$kljuc] = $s['id'] ?? '';
+            // Više postojećih stavki istog naziva: svaka zadrži svoju šifru, redom.
+            if ($kljuc !== '||' && !empty($s['id'])) $stariPoKljucu[$kljuc][] = (string) $s['id'];
         }
         $stavke = [];
         $upozorenja = [];
         $greske = [];
         $sifre = [];
+        // Šifre upisane u datoteci imaju prednost; postojeća šifra se ne dodjeljuje ako je datoteka već koristi.
+        $zauzete = [];
+        if (isset($indeksi['sifra'])) foreach ($redovi as $red) {
+            $z = trim((string) ($red[$indeksi['sifra']] ?? ''));
+            if ($z !== '') $zauzete[$z] = true;
+        }
         foreach ($redovi as $i => $red) {
             $prazan = true;
             foreach ($red as $v) if (trim((string) $v) !== '') { $prazan = false; break; }
@@ -223,7 +230,14 @@ final class Uvoz
                 $greske[] = "Red $br: poseban_oblik_prodaje mora biti DA ili NE.";
             }
             $sifra = trim((string) $v('sifra'));
-            if ($sifra === '') $sifra = (string) ($stariPoKljucu[self::kljuc($kategorija, $naziv, $jedinica)] ?? Podaci::noviId());
+            if ($sifra === '') {
+                $kljuc = self::kljuc($kategorija, $naziv, $jedinica);
+                while (!empty($stariPoKljucu[$kljuc])) {
+                    $kandidat = array_shift($stariPoKljucu[$kljuc]);
+                    if (!isset($zauzete[$kandidat]) && !isset($sifre[$kandidat])) { $sifra = $kandidat; break; }
+                }
+                if ($sifra === '') $sifra = Podaci::noviId();
+            }
             if (!preg_match('/^[a-z0-9]{1,40}$/i', $sifra)) $greske[] = "Red $br: šifra smije sadržavati samo slova i brojke (najviše 40).";
             if (isset($sifre[$sifra])) $greske[] = "Red $br: šifra '$sifra' već se koristi u retku {$sifre[$sifra]}.";
             $sifre[$sifra] = $br;
