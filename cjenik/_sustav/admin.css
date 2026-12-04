@@ -12,11 +12,11 @@ html[data-tema="tamna"]{
 body{margin:0;background:var(--pozadina);color:var(--tekst);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 .traka{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--pozadina) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rub)}
-.traka-unutra{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.traka-unutra{max-width:1380px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .traka h1{font-size:1.05rem;margin:0;margin-right:auto;letter-spacing:-.01em}
 .status{font-size:.82rem;padding:4px 10px;border-radius:999px;background:var(--akcent-blago);color:var(--akcent);font-weight:600;white-space:nowrap}
 .status.ceka{background:var(--upozorenje-blago);color:var(--upozorenje)}
-main{max-width:1180px;margin:0 auto;padding:20px 16px 12px;display:grid;gap:18px}
+main{max-width:1380px;margin:0 auto;padding:20px 16px 12px;display:grid;gap:18px}
 .karta{background:var(--povrsina);border:1px solid var(--rub);border-radius:12px;padding:18px 20px;box-shadow:var(--sjena);min-width:0}
 .karta>h2,.karta summary{font-size:1rem;margin:0 0 4px;font-weight:700}
 .karta>.opis,.opis{margin:0 0 14px;color:var(--blago);font-size:.88rem}
@@ -49,8 +49,39 @@ pre.kod{padding:10px 12px;white-space:pre-wrap;margin:6px 0 0}
 .usluge th{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--blago);font-weight:600;text-align:left;padding:6px 6px 8px;border-bottom:1px solid var(--rub);white-space:nowrap}
 .usluge td{padding:6px;border-bottom:1px solid var(--rub);vertical-align:top}
 .usluge tr:last-child td{border-bottom:0}
-.usluge .c-kat{width:15%}.usluge .c-jed{width:11%}.usluge .c-iznos{width:92px}.usluge .c-dat{width:142px}.usluge .c-akc{width:190px}.usluge .c-akcije{width:92px;white-space:nowrap}
-.usluge input[type=text],.usluge input[type=date]{padding:7px 8px}
+.usluge .c-ruc{width:36px;padding-right:0}.usluge .c-jed{width:9%}.usluge .c-iznos{width:92px}.usluge .c-dat{width:112px}.usluge .c-akc{width:184px}.usluge .c-akcije{width:40px;white-space:nowrap}
+.usluge input[type=text],.usluge input[type=date],.usluge textarea{padding:7px 8px}
+.usluge textarea.naziv-polje{display:block;resize:none;overflow:hidden;font:inherit;line-height:1.35;min-height:35px}
+
+/* Kategorije kao okviri */
+.kat{border:1px solid var(--rub);border-radius:10px;margin-bottom:12px;background:var(--povrsina)}
+.kat-glava{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--pozadina);border-bottom:1px solid var(--rub);border-radius:10px 10px 0 0;position:sticky;top:var(--traka,52px);z-index:2}
+.kat.sklopljena .kat-glava{border-bottom:0;border-radius:10px}
+.kat.sklopljena .usluge,.kat.sklopljena .kat-dno,#kategorijeUredi.sve-sklopljeno .usluge,#kategorijeUredi.sve-sklopljeno .kat-dno{display:none}
+#kategorijeUredi.sve-sklopljeno .kat-glava{border-bottom:0;border-radius:10px;position:static}
+.kat-strelica svg{transition:transform .15s}
+.kat.sklopljena .kat-strelica svg{transform:rotate(-90deg)}
+input.kat-naziv{font-weight:700;font-size:.95rem;border-color:transparent;background:transparent;width:auto;flex:0 1 420px;padding:5px 8px}
+input.kat-naziv:hover{border-color:var(--rub-jak);background:var(--povrsina)}
+.kat-broj{color:var(--blago);font-size:.8rem;margin-right:auto;white-space:nowrap;padding-left:4px}
+.kat .usluge td:first-child,.kat .usluge th:first-child{padding-left:8px}
+.kat .usluge td:last-child,.kat .usluge th:last-child{padding-right:8px}
+.kat-dno{padding:8px 10px;border-top:1px solid var(--rub)}
+tr.kat-prazno td{color:var(--blago);text-align:center;padding:16px;font-size:.85rem}
+
+/* Povlačenje */
+.rucka{border:0;background:none;padding:7px 6px;border-radius:6px;color:var(--blago);line-height:0;cursor:grab;touch-action:none}
+.rucka:hover{background:var(--pozadina);color:var(--tekst)}
+.rucka svg{width:16px;height:16px}
+body.vucenje,body.vucenje *{cursor:grabbing!important;user-select:none}
+tr.vuce{opacity:.35}
+.kat.vuce{opacity:.45}
+.duh{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--povrsina);border:1px solid var(--rub-jak);box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:8px;padding:6px 10px;font-size:.88rem;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+tr.cilj-iznad td{box-shadow:inset 0 3px 0 var(--akcent)}
+tr.cilj-ispod td{box-shadow:inset 0 -3px 0 var(--akcent)}
+.kat.cilj-iznad{box-shadow:0 -3px 0 var(--akcent)}
+.kat.cilj-ispod{box-shadow:0 3px 0 var(--akcent)}
+.kat.cilj-unutra{outline:2px solid var(--akcent);outline-offset:-1px}
 .iznos{text-align:right;font-variant-numeric:tabular-nums}
 .akcija-celija{display:grid;gap:6px}
 .akcija-celija label{display:flex;gap:6px;align-items:center;font-size:.85rem;padding-top:7px;white-space:nowrap}
@@ -68,7 +99,10 @@ pre.kod{padding:10px 12px;white-space:pre-wrap;margin:6px 0 0}
   .usluge tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;padding:14px 0;border-bottom:1px solid var(--rub)}
   .usluge td{display:block;padding:0;border:0;width:auto!important}
   .usluge td.c-naz,.usluge td.c-akc{grid-column:1/-1}
-  .usluge td.c-akcije{grid-column:1/-1;display:flex;justify-content:flex-end}
+  .usluge td.c-ruc{grid-row:1;grid-column:1}
+  .usluge td.c-akcije{grid-row:1;grid-column:2;display:flex;justify-content:flex-end}
+  .kat .usluge{padding:0 10px}
+  .kat .usluge td:first-child{padding-left:0}
   .mob{display:block;font-size:.74rem;color:var(--blago);margin-bottom:3px;font-weight:500}
 }
 
@@ -124,7 +158,7 @@ details.upute{border:1px solid var(--rub);border-radius:8px;padding:8px 12px;mar
 details.upute summary{cursor:pointer;font-weight:600}
 details.upute p{margin:8px 0;color:var(--blago)}
 .obrazac select{width:100%}
-.podnozje{max-width:1180px;margin:0 auto;padding:4px 16px 24px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.8rem;color:var(--blago)}
+.podnozje{max-width:1380px;margin:0 auto;padding:4px 16px 24px;display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:.8rem;color:var(--blago)}
 .autor{display:inline-flex;align-items:center;gap:8px;color:var(--blago);text-decoration:none;border-radius:6px;padding:4px 6px}
 .autor:hover{color:var(--tekst)}
 .autor svg{width:26px;height:26px;display:block}
